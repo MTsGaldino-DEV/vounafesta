@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, GraduationCap, MapPin, Shirt } from 'lucide-react';
+import { ArrowRight, ChevronDown, GraduationCap, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { AddToCalendar } from '@/app/components/add-to-calendar';
 import { SiteHeader } from '@/app/components/site-header';
@@ -15,56 +15,51 @@ const venue = 'Jardins Organização de Festas';
 const shortAddress = 'R. Afonso Pena, 1702 - Esplanada';
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shortAddress}, Governador Valadares - MG, 35020-010`)}`;
 
-export function FormaturaShell({ slug, wide = false, children }: { slug: string; wide?: boolean; children: React.ReactNode }) {
+// Confirmation page keeps the site header and the narrow paper card.
+export function FormaturaShell({ slug, children }: { slug: string; children: React.ReactNode }) {
   return (
     <div className={s.page}>
       <SiteHeader homeHref={`/convite/${slug}`} />
-      <main className={wide ? s.split : s.card}>{children}</main>
+      <main className={s.card}>{children}</main>
     </div>
   );
 }
 
-export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitation; slug: string }) {
-  const schedule = invitationSchedule(invitation);
-  const photo = invitation.cover_path && coverUrl(invitation.cover_path);
+function dateParts(eventDate: string) {
+  const date = new Date(`${eventDate}T00:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: 'UTC' }).format(date);
+  return { weekday: part({ weekday: 'long' }), day: part({ day: 'numeric' }), month: part({ month: 'long' }), year: part({ year: 'numeric' }) };
+}
 
-  // Over the photo when there is one, otherwise inside the text column.
-  const details = (
-    <dl className={photo ? `${s.details} ${s.glass}` : s.details}>
-      {schedule && <div><dt><CalendarDays size={15} aria-hidden="true" /> Quando</dt><dd>{schedule}</dd></div>}
-      <div>
-        <dt><MapPin size={15} aria-hidden="true" /> Onde</dt>
-        <dd>
-          {venue}<br />
-          <a href={mapsUrl} target="_blank" rel="noopener noreferrer">{shortAddress}</a>
-        </dd>
-      </div>
-      <div><dt><Shirt size={15} aria-hidden="true" /> Traje</dt><dd>Social</dd></div>
-    </dl>
-  );
+export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitation; slug: string }) {
+  const photo = invitation.cover_path && coverUrl(invitation.cover_path);
+  const date = invitation.event_date && dateParts(invitation.event_date);
+  const time = invitationSchedule({ event_date: null, event_time: invitation.event_time });
 
   return (
-    <FormaturaShell slug={slug} wide={Boolean(photo)}>
-      {photo && (
-        <figure className={s.media}>
-          <img className={s.photo} src={photo} alt="Foto da formanda" />
-          <figcaption className={s.welcome}><span aria-hidden="true" /> Você está convidado</figcaption>
-          {details}
-        </figure>
-      )}
+    <div className={s.page}>
+      <main className={s.invite}>
+        {/* 1. Opening: her photo fading into the navy night, then the invitation itself. */}
+        <header className={s.hero}>
+          {photo && <img className={s.photo} src={photo} alt="Foto da formanda" />}
+          <div className={s.heroText}>
+            <p className={s.kicker}>Com muita alegria, convido você para celebrar comigo</p>
+            <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Pedagogia</p>
+            <h1 className={s.title}>{invitation.title}</h1>
+            <ChevronDown className={s.scrollHint} size={22} aria-hidden="true" />
+          </div>
+        </header>
 
-      <div className={s.content}>
-        <div className={s.inner}>
-          <blockquote className={s.verse}>
-            <p>“Entregue o seu caminho ao Senhor; confie nele, e ele agirá.”</p>
-            <cite>Salmos 37:5</cite>
-          </blockquote>
+        {/* 2. The verse on its own, a breath between the opening and her words. */}
+        <blockquote className={`${s.verse} ${s.reveal}`}>
+          <p>“Entregue o seu caminho ao Senhor; confie nele, e ele agirá.”</p>
+          <cite>Salmos 37:5</cite>
+        </blockquote>
 
-          <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Pedagogia</p>
-          <h1 className={s.title}>{invitation.title}</h1>
-
-          <section className={s.dedication} aria-label="Palavras da formanda">
-            <span className={s.ornament} aria-hidden="true">✦</span>
+        <div className={s.paper}>
+          {/* 3. Her words. */}
+          <section className={`${s.dedication} ${s.reveal}`} aria-label="Palavras da formanda">
             <p>
               Desde o início, este sonho foi consagrado a Deus. Nada foi feito no escuro, pois a Sua luz guiou cada passo.
               Se hoje chego até aqui, é porque Ele segurou na minha mão todos os dias, conhece os sonhos do meu coração e
@@ -73,15 +68,34 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
             <p className={s.closing}>Até aqui o Senhor me ajudou!</p>
           </section>
 
-          {!photo && details}
+          {/* 4. Details laid out like a printed ticket. */}
+          <section className={`${s.ticket} ${s.reveal}`} aria-label="Data e local">
+            {date && (
+              <div className={s.date}>
+                <span>{date.weekday}</span>
+                <strong>{date.day}</strong>
+                <span>{date.month}</span>
+              </div>
+            )}
+            {(date || time) && <p className={s.time}>{[date && date.year, time && `às ${time}`].filter(Boolean).join(' · ')}</p>}
+            <span className={s.ornament} aria-hidden="true">✦</span>
+            <p className={s.venue}>{venue}</p>
+            <p className={s.address}>{shortAddress}</p>
+            <a className={s.map} href={mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={15} aria-hidden="true" /> Ver no mapa</a>
+            <p className={s.dress}>Traje social</p>
+          </section>
 
+          <AddToCalendar links={calendarLinks(invitation, slug)} />
+          <p className={s.note}>Convite individual e intransferível.</p>
+        </div>
+
+        {/* 5. Always within reach on the phone; settles at the end of the invitation. */}
+        <div className={s.ctaBar}>
           <Link className="button button-primary invite-cta" href={`/convite/${slug}/confirmar`}>
             Confirmar presença <ArrowRight size={19} aria-hidden="true" />
           </Link>
-          <p className={s.note}>Convite individual e intransferível.</p>
-          <AddToCalendar links={calendarLinks(invitation, slug)} />
         </div>
-      </div>
-    </FormaturaShell>
+      </main>
+    </div>
   );
 }
