@@ -60,7 +60,7 @@
 .heroText { position: relative; margin-top: -40px; padding: 0 24px 28px; animation: rise 1s .2s both; }
 .hero:not(:has(.photo)) .heroText { margin-top: 0; padding-top: 72px; }
 
-.kicker { margin: 0 0 16px; font-family: var(--display); font-style: italic; font-size: 1.08rem; color: #f3ead6cc; }
+.kicker { margin: 16px 0 0; font-family: var(--display); font-style: italic; font-size: 1.08rem; color: #f3ead6cc; }
 
 .eyebrow {
   display: inline-flex;

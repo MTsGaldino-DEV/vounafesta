@@ -44,9 +44,9 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
         <header className={s.hero}>
           {photo && <img className={s.photo} src={photo} alt="Foto da formanda" />}
           <div className={s.heroText}>
-            <p className={s.kicker}>Com muita alegria, convido você para celebrar comigo</p>
             <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Pedagogia</p>
             <h1 className={s.title}>{invitation.title}</h1>
+            <p className={s.kicker}>Com muita alegria, convido você para celebrar comigo</p>
             <ChevronDown className={s.scrollHint} size={22} aria-hidden="true" />
           </div>
         </header>
