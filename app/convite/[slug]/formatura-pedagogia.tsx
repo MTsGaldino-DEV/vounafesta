@@ -27,22 +27,26 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
   const schedule = invitationSchedule(invitation);
   return (
     <FormaturaShell slug={slug}>
-        {invitation.cover_path && <img className={s.photo} src={coverUrl(invitation.cover_path)} alt="Foto da formanda" />}
-
-        <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Baile de formatura · Pedagogia</p>
-        <h1 className={s.title}>{invitation.title}</h1>
-
+        {/* Printed-invitation order: verse as epigraph, photo, name, then the graduate's words. */}
         <blockquote className={s.verse}>
           <p>“Entregue o seu caminho ao Senhor; confie nele, e ele agirá.”</p>
           <cite>Salmos 37:5</cite>
         </blockquote>
 
-        <p className={s.message}>
-          Desde o início, este sonho foi consagrado a Deus. Nada foi feito no escuro, pois a Sua luz guiou cada passo.
-          Se hoje chego até aqui, é porque Ele segurou na minha mão todos os dias, conhece os sonhos do meu coração e
-          não me deixou desistir. Sou grata a Ele por me sustentar e a mim, por ter escolhido continuar firme até o fim.
-          Até aqui o Senhor me ajudou!
-        </p>
+        {invitation.cover_path && <img className={s.photo} src={coverUrl(invitation.cover_path)} alt="Foto da formanda" />}
+
+        <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Baile de formatura · Pedagogia</p>
+        <h1 className={s.title}>{invitation.title}</h1>
+
+        <section className={s.dedication} aria-label="Palavras da formanda">
+          <span className={s.ornament} aria-hidden="true">✦</span>
+          <p>
+            Desde o início, este sonho foi consagrado a Deus. Nada foi feito no escuro, pois a Sua luz guiou cada passo.
+            Se hoje chego até aqui, é porque Ele segurou na minha mão todos os dias, conhece os sonhos do meu coração e
+            não me deixou desistir. Sou grata a Ele por me sustentar e a mim, por ter escolhido continuar firme até o fim.
+          </p>
+          <p className={s.closing}>Até aqui o Senhor me ajudou!</p>
+        </section>
 
         <dl className={s.details}>
           {schedule && (
