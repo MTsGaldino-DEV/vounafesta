@@ -1,4 +1,4 @@
-/* Formal graduation palette: navy night, ivory card, gold details. */
+/* Formal graduation palette: navy night, ivory paper, gold details. */
 .page {
   --paper: #0f1b2d;
   --surface: #fbf8f1;
@@ -9,14 +9,16 @@
   --accent-dark: #0f1b2d;
   --accent-soft: #f2ecdf;
   --gold: #a8843a;
+  --header: 79px;
   min-height: 100svh;
-  background: radial-gradient(ellipse at top, #1d2f4d, var(--paper) 70%) fixed;
+  background: var(--paper) radial-gradient(ellipse at top, #1d2f4d, transparent 70%) no-repeat;
   color: var(--ink);
 }
 
 /* The header sits on the dark background. */
 .page :global(.site-header) { --ink: #f3ead6; --accent: var(--gold); color: var(--ink); border-color: #ffffff1f; }
 
+/* Narrow card: confirmation page, or the invitation without a photo. */
 .card {
   width: min(620px, calc(100% - 32px));
   margin: 32px auto 56px;
@@ -27,13 +29,103 @@
   text-align: center;
 }
 
+/* ---------- Invitation with photo ---------- */
+
+/* Header pinned on top so the photo can stay pinned right below it. */
+.page:has(.split) :global(.site-header) { position: sticky; top: 0; z-index: 10; background: var(--paper); }
+
+/* Computer: edge-to-edge split screen. The photo stays in place while the paper side scrolls. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: calc(100svh - var(--header));
+  background: var(--surface);
+}
+
+.media {
+  position: sticky;
+  top: var(--header);
+  height: calc(100svh - var(--header));
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
 .photo {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
-  border-radius: 16px;
-  margin-bottom: 32px;
+  object-position: center 15%;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(56px, 6vw, 96px) clamp(40px, 6vw, 112px);
+  text-align: center;
+}
+
+/* Thin gold frame, like a printed invitation. */
+.split .content::before {
+  content: '';
+  position: absolute;
+  inset: clamp(16px, 1.8vw, 28px);
+  border: 1px solid #a8843a66;
+  outline: 1px solid #a8843a2e;
+  outline-offset: -7px;
+  pointer-events: none;
+}
+
+.inner { position: relative; width: min(100%, 470px); }
+
+/* "Você está convidado" over the top of the photo, as in the standard invitation. */
+.welcome {
+  position: absolute;
+  z-index: 1;
+  top: clamp(14px, 1.8vw, 28px);
+  left: clamp(14px, 1.8vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fbf8f1b3;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  font-size: .7rem;
+  font-weight: 800;
+}
+.welcome span { width: 22px; height: 1px; background: var(--gold); }
+
+/* ---------- Text ---------- */
+
+.verse {
+  margin: 0 auto 36px;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.verse p { font-weight: 700; }
+
+.verse cite {
+  display: block;
+  margin-top: 8px;
+  color: var(--gold);
+  font-family: var(--body);
+  font-style: normal;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
 }
 
 .eyebrow {
@@ -42,60 +134,44 @@
   gap: 8px;
   color: var(--gold);
   text-transform: uppercase;
-  letter-spacing: .16em;
+  letter-spacing: .24em;
   font-size: .72rem;
   font-weight: 800;
 }
 
 .title {
-  margin: 14px 0 28px;
-  font-size: clamp(2.4rem, 8vw, 3.8rem);
-}
-
-.verse {
-  margin: 0 auto 24px;
-  padding: 22px 0;
-  border-block: 1px solid var(--gold);
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 1.08rem;
-  line-height: 1.5;
-}
-
-.verse cite {
-  display: block;
-  margin-top: 8px;
-  color: var(--gold);
-  font-family: var(--body);
-  font-style: normal;
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-}
-
-.message {
-  max-width: 46ch;
-  margin: 0 auto 32px;
-  color: var(--muted);
-  line-height: 1.7;
+  margin: 12px 0 0;
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -.03em;
 }
 
 .dedication {
-  margin: 4px auto 32px;
-  max-width: 44ch;
+  margin: 0 auto 36px;
+  max-width: 42ch;
   font-family: var(--display);
   font-style: italic;
-  font-size: 1.08rem;
-  line-height: 1.75;
+  font-size: 1.04rem;
+  line-height: 1.8;
   color: var(--muted);
 }
-.ornament { display: block; margin-bottom: 14px; color: var(--gold); font-style: normal; }
+.ornament { display: block; margin: 22px 0; color: var(--gold); font-style: normal; }
+.ornament::before, .ornament::after { content: ''; display: inline-block; width: 48px; height: 1px; margin: 0 14px; vertical-align: middle; background: #a8843a80; }
 .closing { margin-top: 14px; color: var(--ink); font-weight: 600; }
+
+.message { max-width: 46ch; margin: 0 auto 32px; color: var(--muted); line-height: 1.7; }
+.note { margin-top: 12px; color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
+
+.page :global(.add-to-calendar) { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.page :global(.add-to-calendar) > p { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.page :global(.add-to-calendar) :global(.share-actions) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ---------- Details: Quando / Onde / Traje ---------- */
 
 .details {
   display: grid;
   gap: 16px;
-  margin: 0 0 8px;
+  margin: 0 0 28px;
   padding: 20px;
   border-radius: 14px;
   background: var(--accent-soft);
@@ -105,33 +181,96 @@
 .details dt {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--accent-dark);
-  font-size: .74rem;
+  gap: 7px;
+  color: var(--gold);
+  font-size: .68rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .1em;
+  letter-spacing: .16em;
 }
 
-.details dd {
-  margin: 4px 0 0 25px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.details dd { margin: 5px 0 0; font-weight: 600; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.details a { color: inherit; font-weight: 500; opacity: .85; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Footer over the photo: translucent navy glass. */
+.glass {
+  position: absolute;
+  z-index: 1;
+  left: clamp(16px, 2vw, 32px);
+  right: clamp(16px, 2vw, 32px);
+  bottom: clamp(16px, 2vw, 32px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 24px;
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px solid #ffffff2e;
+  border-radius: 14px;
+  background: #0f1b2d8c;
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 18px 40px -20px #0f1b2d99;
+  color: #fbf6ea;
+}
+.glass dt { color: #e2c784; }
+.glass div + div { padding-left: 24px; border-left: 1px solid #ffffff2e; }
+
+/* Laptops: Quando | Traje on top, Onde on its own line. */
+@media (max-width: 1380px) {
+  .glass { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; }
+  .glass div + div { padding: 0; border: 0; }
+  .glass div:nth-child(2) { grid-column: 1 / -1; order: 3; padding-top: 14px; border-top: 1px solid #ffffff2e; }
 }
 
-.details a {
-  color: var(--accent);
-  font-weight: 500;
-  font-size: .9rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* ---------- Phone and tablet: one column, photo opens the invitation ---------- */
+@media (max-width: 900px) {
+  .page:has(.split) :global(.site-header) { position: static; background: transparent; }
+  .split { display: block; background: transparent; }
+  .media {
+    position: relative;
+    top: auto;
+    height: auto;
+    width: min(620px, calc(100% - 24px));
+    margin: 12px auto 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .photo { height: auto; aspect-ratio: 4 / 5; max-height: 78svh; }
+  .content {
+    width: min(620px, calc(100% - 24px));
+    margin: 0 auto 40px;
+    padding: 40px clamp(20px, 6vw, 48px) 36px;
+    border-radius: 0 0 20px 20px;
+    background: var(--surface);
+  }
+  .split .content::before { inset: 10px; border-radius: 0 0 14px 14px; outline: 0; }
+  /* Phone: the footer becomes a navy band right under the photo, so it never covers her. */
+  .glass {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 20px;
+    padding: 18px 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--paper);
+    box-shadow: none;
+  }
+  .glass div + div { padding: 0; border: 0; }
+  .glass div:nth-child(2) { grid-column: 1 / -1; order: 3; padding-top: 14px; border-top: 1px solid #ffffff24; }
+  .glass dd { font-size: .9rem; }
 }
 
-/* RSVP */
+@media (max-width: 420px) {
+  .card { width: calc(100% - 20px); margin: 16px auto 32px; padding: 22px 18px; border-radius: 16px; }
+  .media, .content { width: calc(100% - 16px); }
+  .media { margin-top: 8px; }
+  .photo { aspect-ratio: 3 / 4; }
+  .verse, .dedication { font-size: .98rem; }
+  .details { padding: 16px; }
+  .page :global(.add-to-calendar) :global(.share-actions) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Confirmation page ---------- */
 .form { display: grid; gap: 18px; text-align: left; }
 .form :global(.back-link) { justify-self: start; }
 .form :global(.success-icon) { justify-self: center; width: 64px; height: 64px; border-radius: 50%; }
 .form .title, .form .message { text-align: center; margin-block: 0; }
-
-.note { color: var(--muted); font-size: .86rem; text-align: center; }
-.form .note { text-align: left; margin-top: -8px; }
+.form .note { margin-top: -8px; }
