@@ -164,21 +164,10 @@
   font-weight: 700;
 }
 .map:hover { border-color: var(--gold); }
-/* Dress code gets its own framed card so nobody misses it. */
-.dress {
-  display: grid;
-  gap: 4px;
-  width: min(100%, 260px);
-  margin: 28px auto 0;
-  padding: 16px 24px 18px;
-  border: 1px solid var(--gold);
-  outline: 1px solid #a8843a40;
-  outline-offset: 4px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-}
-.dress span { display: inline-flex; justify-content: center; align-items: center; gap: 7px; color: var(--gold); text-transform: uppercase; letter-spacing: .2em; font-size: .7rem; font-weight: 800; }
-.dress strong { font-family: var(--display); font-size: 1.9rem; font-weight: 600; line-height: 1.1; color: var(--ink); }
+/* Dress code: its own small label and a serif word, between the venue and the buttons. */
+.dress { display: grid; gap: 2px; margin: 22px 0 0; }
+.dress span { display: inline-flex; justify-content: center; align-items: center; gap: 6px; color: var(--gold); text-transform: uppercase; letter-spacing: .2em; font-size: .68rem; font-weight: 800; }
+.dress strong { font-family: var(--display); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
 
 .note { margin-top: 18px; color: var(--muted); font-size: .8rem; letter-spacing: .02em; }
 .message { max-width: 46ch; margin: 0 auto 32px; color: var(--muted); line-height: 1.7; }

@@ -83,7 +83,7 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
             <p className={s.address}>{shortAddress}</p>
             <a className={s.map} href={mapsUrl} target="_blank" rel="noopener noreferrer"><MapPin size={15} aria-hidden="true" /> Ver no mapa</a>
             <p className={s.dress}>
-              <span><Shirt size={15} aria-hidden="true" /> Traje</span>
+              <span><Shirt size={14} aria-hidden="true" /> Traje</span>
               <strong>Social</strong>
             </p>
           </section>
