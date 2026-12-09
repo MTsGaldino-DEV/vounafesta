@@ -3,7 +3,8 @@ import { InvitationScreen } from '@/app/components/invitation-screen';
 import { calendarLinks } from '@/lib/calendar';
 import { demoSlug } from '@/lib/invitation';
 import { getInvitation } from '@/lib/public-invitation';
-import { FormaturaShell, formaturaSlug } from '../formatura-pedagogia';
+import { calendarInvitation, formaturaSlug } from '../formatura-config';
+import { FormaturaShell } from '../formatura-pedagogia';
 import { FormaturaRsvp } from '../formatura-rsvp';
 import { RsvpForm } from './rsvp-form';
 
@@ -16,7 +17,7 @@ export default async function ConfirmPage({ params }: PageProps<'/convite/[slug]
   if (slug === formaturaSlug) {
     return (
       <FormaturaShell slug={slug}>
-        <FormaturaRsvp slug={slug} requestId={randomUUID()} calendar={calendarLinks(invitation, slug)} />
+        <FormaturaRsvp slug={slug} requestId={randomUUID()} calendar={calendarLinks(calendarInvitation(slug, invitation), slug)} />
       </FormaturaShell>
     );
   }

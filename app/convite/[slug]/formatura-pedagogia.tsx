@@ -5,11 +5,8 @@ import { SiteHeader } from '@/app/components/site-header';
 import { calendarLinks } from '@/lib/calendar';
 import { invitationSchedule, type Invitation } from '@/lib/invitation';
 import { coverUrl } from '@/lib/supabase';
+import { calendarInvitation } from './formatura-config';
 import s from './formatura-pedagogia.module.css';
-
-// Custom layout for one client's invitation. Title, date and photo still come from the
-// organizer panel; only the texts below are fixed here.
-export const formaturaSlug = '301f79c4-05a7-4877-bd71-01e8b20657ca';
 
 const venue = 'Jardins Organização de Festas';
 const shortAddress = 'R. Afonso Pena, 1702 - Esplanada';
@@ -90,7 +87,7 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
             </p>
           </section>
 
-          <AddToCalendar links={calendarLinks(invitation, slug)} />
+          <AddToCalendar links={calendarLinks(calendarInvitation(slug, invitation), slug)} />
           <p className={s.note}>Convite individual e intransferível.</p>
         </div>
 

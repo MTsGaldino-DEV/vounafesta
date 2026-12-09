@@ -2,7 +2,8 @@ import { InvitationIntro, InvitationScreen } from '@/app/components/invitation-s
 import { calendarLinks } from '@/lib/calendar';
 import { demoSlug } from '@/lib/invitation';
 import { getInvitation } from '@/lib/public-invitation';
-import { FormaturaPedagogia, formaturaSlug } from './formatura-pedagogia';
+import { formaturaSlug } from './formatura-config';
+import { FormaturaPedagogia } from './formatura-pedagogia';
 
 export const metadata = { title: 'Convite', robots: { index: false, follow: false } };
 
