@@ -2,12 +2,14 @@ import { InvitationIntro, InvitationScreen } from '@/app/components/invitation-s
 import { calendarLinks } from '@/lib/calendar';
 import { demoSlug } from '@/lib/invitation';
 import { getInvitation } from '@/lib/public-invitation';
+import { FormaturaPedagogia, formaturaSlug } from './formatura-pedagogia';
 
 export const metadata = { title: 'Convite', robots: { index: false, follow: false } };
 
 export default async function InvitationPage({ params }: PageProps<'/convite/[slug]'>) {
   const { slug } = await params;
   const invitation = await getInvitation(slug);
+  if (slug === formaturaSlug) return <FormaturaPedagogia invitation={invitation} slug={slug} />;
   return (
     <InvitationScreen invitation={invitation} slug={slug} demo={slug === demoSlug}>
       <InvitationIntro demo={slug === demoSlug} confirmHref={`/convite/${slug}/confirmar`} calendar={calendarLinks(invitation, slug)} />
