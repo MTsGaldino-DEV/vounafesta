@@ -47,12 +47,14 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
             <p className={s.eyebrow}><GraduationCap size={16} aria-hidden="true" /> Pedagogia</p>
             <h1 className={s.title}>{invitation.title}</h1>
             <p className={s.kicker}>Com muita alegria, convido você para celebrar comigo</p>
-            <ChevronDown className={s.scrollHint} size={22} aria-hidden="true" />
+            <a className={s.scrollHint} href="#versiculo" aria-label="Ir para a próxima parte do convite">
+              <ChevronDown size={22} aria-hidden="true" />
+            </a>
           </div>
         </header>
 
         {/* 2. The verse on its own, a breath between the opening and her words. */}
-        <blockquote className={`${s.verse} ${s.reveal}`}>
+        <blockquote id="versiculo" className={s.verse}>
           <p>“Entregue o seu caminho ao Senhor; confie nele, e ele agirá.”</p>
           <cite>Salmos 37:5</cite>
         </blockquote>
