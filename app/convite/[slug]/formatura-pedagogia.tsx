@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { ArrowRight, ChevronDown, GraduationCap, MapPin, Shirt } from 'lucide-react';
 import Link from 'next/link';
 import { AddToCalendar } from '@/app/components/add-to-calendar';
@@ -20,6 +21,20 @@ export function FormaturaShell({ slug, children }: { slug: string; children: Rea
       <main className={s.card}>{children}</main>
     </div>
   );
+}
+
+// Link preview in WhatsApp and other apps: her name, the date and her photo instead of the site's generic text.
+export function formaturaMetadata(invitation: Invitation): Metadata {
+  const title = 'Baile de Formatura - Marina';
+  const details = [invitationSchedule(invitation), venue].filter(Boolean).join(' · ');
+  const description = `Com muita alegria, convido você para celebrar comigo! ${details}`;
+  return {
+    title: { absolute: title },
+    description,
+    // PNG card drawn by ./previa (photo + text); relative URLs resolve against the deployment address.
+    openGraph: { title, description, type: 'website', locale: 'pt_BR', images: [{ url: `${formaturaPath}/previa`, width: 1200, height: 630, alt: title }] },
+    robots: { index: false, follow: false },
+  };
 }
 
 function dateParts(eventDate: string) {
