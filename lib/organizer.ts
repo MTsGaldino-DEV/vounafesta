@@ -1,12 +1,16 @@
 import { redirect } from 'next/navigation';
 import { coverBucket, organizerClient } from './supabase';
 
-export async function requireOrganizerUser() {
+// Accounts created by an administrator with a default password carry
+// user_metadata.must_change_password = true until the person picks their own.
+export async function requireOrganizerUser({ allowPendingPassword = false } = {}) {
   const supabase = await organizerClient();
   if (!supabase) redirect('/organizador/login');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/organizador/login');
-  return { supabase, user };
+  const mustChangePassword = user.user_metadata?.must_change_password === true;
+  if (mustChangePassword && !allowPendingPassword) redirect('/organizador/redefinir');
+  return { supabase, user, mustChangePassword };
 }
 
 export async function requireOrganizer() {

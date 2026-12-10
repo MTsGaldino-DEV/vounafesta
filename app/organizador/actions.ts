@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { defaultAccent } from '@/lib/invitation';
-import { removeCover, requireOrganizer, uploadCover } from '@/lib/organizer';
+import { removeCover, requireOrganizer, requireOrganizerUser, uploadCover } from '@/lib/organizer';
 import { uuidPattern } from '@/lib/public-invitation';
 import { organizerClient } from '@/lib/supabase';
 
@@ -30,7 +30,7 @@ export async function signIn(_state: FormState, data: FormData): Promise<FormSta
 }
 
 export async function signOut(_state: FormState): Promise<FormState> {
-  const supabase = await requireOrganizer();
+  const { supabase } = await requireOrganizerUser({ allowPendingPassword: true });
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) return { error: 'Não foi possível sair. Tente novamente.' };
   redirect('/organizador/login');
@@ -148,12 +148,13 @@ export async function requestPasswordReset(_state: FormState, data: FormData): P
 }
 
 export async function updatePassword(_state: FormState, data: FormData): Promise<FormState> {
-  const supabase = await requireOrganizer();
+  const { supabase } = await requireOrganizerUser({ allowPendingPassword: true });
   const password = data.get('password');
   if (typeof password !== 'string' || password.length < 8 || password.length > 72) return { error: 'A senha deve ter de 8 a 72 caracteres.' };
   if (password !== data.get('confirm')) return { error: 'As senhas não são iguais.' };
 
-  const { error } = await supabase.auth.updateUser({ password });
+  // Also clears the first-access flag, so the panel stops asking for a new password.
+  const { error } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
   if (error?.code === 'same_password') return { error: 'Escolha uma senha diferente da atual.' };
   if (error?.code === 'weak_password') return { error: 'Senha muito fraca. Use letras, números e mais caracteres.' };
   if (error) return { error: 'Não foi possível salvar a nova senha. Tente novamente.' };
