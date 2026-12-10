@@ -7,11 +7,12 @@ import { AddToCalendar, type CalendarLinks } from '@/app/components/add-to-calen
 import { maxNameLength } from '@/lib/invitation';
 import { confirmAttendance } from './confirmar/actions';
 import s from './formatura-pedagogia.module.css';
+import { formaturaPath } from './formatura-config';
 
 // The invitation is individual, so only the guest's name is asked.
 export function FormaturaRsvp({ slug, requestId, calendar }: { slug: string; requestId: string; calendar: CalendarLinks }) {
   const [state, submit, pending] = useActionState(confirmAttendance.bind(null, slug, requestId), {});
-  const backHref = `/convite/${slug}`;
+  const backHref = formaturaPath;
 
   if (state.success) {
     return (

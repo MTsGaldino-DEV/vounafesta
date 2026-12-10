@@ -5,7 +5,7 @@ import { SiteHeader } from '@/app/components/site-header';
 import { calendarLinks } from '@/lib/calendar';
 import { invitationSchedule, type Invitation } from '@/lib/invitation';
 import { coverUrl } from '@/lib/supabase';
-import { calendarInvitation } from './formatura-config';
+import { calendarInvitation, formaturaPath } from './formatura-config';
 import s from './formatura-pedagogia.module.css';
 
 const venue = 'Jardins Organização de Festas';
@@ -16,7 +16,7 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 export function FormaturaShell({ slug, children }: { slug: string; children: React.ReactNode }) {
   return (
     <div className={s.page}>
-      <SiteHeader homeHref={`/convite/${slug}`} />
+      <SiteHeader homeHref={formaturaPath} />
       <main className={s.card}>{children}</main>
     </div>
   );
@@ -93,7 +93,7 @@ export function FormaturaPedagogia({ invitation, slug }: { invitation: Invitatio
 
         {/* 5. Always within reach on the phone; settles at the end of the invitation. */}
         <div className={s.ctaBar}>
-          <Link className="button button-primary invite-cta" href={`/convite/${slug}/confirmar`}>
+          <Link className="button button-primary invite-cta" href={`${formaturaPath}/confirmar`}>
             Confirmar presença <ArrowRight size={19} aria-hidden="true" />
           </Link>
         </div>

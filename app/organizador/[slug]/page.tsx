@@ -5,6 +5,7 @@ import { SiteHeader } from '@/app/components/site-header';
 import { invitationSchedule } from '@/lib/invitation';
 import { requireOrganizerUser, rsvpTotals } from '@/lib/organizer';
 import { uuidPattern } from '@/lib/public-invitation';
+import { invitationPath } from '@/app/convite/[slug]/formatura-config';
 import { deleteEvent, deleteRsvp } from '../actions';
 import { DeleteEventForm, DeleteRsvpForm, LogoutForm } from '../forms';
 import { ShareInvitation } from './share-invitation';
@@ -53,7 +54,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/or
             <div><strong>{value}</strong><span>{label}</span><small>{hint}</small></div>
           </div>)}
         </section>}
-        <ShareInvitation href={`/convite/${slug}`} />
+        <ShareInvitation href={invitationPath(slug)} />
         <section className="event-actions" aria-label="Gerenciar evento">
           {isOwner && <Link className="button button-secondary" href={`/organizador/${slug}/editar`}><Pencil size={16} aria-hidden="true" /> Editar evento</Link>}
           {count !== null && count > 0 && <a className="button button-secondary" href={`/organizador/${slug}/exportar`} download><Download size={16} aria-hidden="true" /> Exportar CSV</a>}
