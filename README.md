@@ -20,6 +20,7 @@ Abra `http://localhost:3000`. A página inicial apresenta o serviço; o convite 
 3. Para rodar localmente, copie `.env.example` para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a URL e a chave **publishable** do projeto. Reinicie o servidor local após salvar. [Documentação sobre chaves do Supabase](https://supabase.com/docs/guides/getting-started/api-keys).
 4. Para a recuperação de senha, em **Authentication → URL Configuration** cadastre em **Redirect URLs** `http://localhost:3000/organizador/auth/confirmar` e a mesma rota no domínio publicado (ex. `https://seu-app.vercel.app/organizador/auth/confirmar`).
 5. Entre em `/organizador/login`, crie um evento e use **Copiar link** para enviar o convite. No painel do evento é possível editar, excluir e exportar as confirmações em CSV (separador `;`, abre direto no Excel).
+6. Para dar a outra pessoa acesso só de leitura a um evento (ver o evento e as confirmações, sem editar nem excluir), execute a migração de [acesso de leitura](supabase/migrations/20261209000000_event_viewers.sql). Crie a conta dela em **Authentication → Users** e, no **SQL Editor**, rode `insert into public.event_viewers (event_slug, user_id) select '<slug do evento>', id from auth.users where email = '<e-mail>';`.
 
 ## Publicar na Vercel
 

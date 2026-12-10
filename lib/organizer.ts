@@ -1,12 +1,16 @@
 import { redirect } from 'next/navigation';
 import { coverBucket, organizerClient } from './supabase';
 
-export async function requireOrganizer() {
+export async function requireOrganizerUser() {
   const supabase = await organizerClient();
   if (!supabase) redirect('/organizador/login');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/organizador/login');
-  return supabase;
+  return { supabase, user };
+}
+
+export async function requireOrganizer() {
+  return (await requireOrganizerUser()).supabase;
 }
 
 type OrganizerClient = Awaited<ReturnType<typeof requireOrganizer>>;

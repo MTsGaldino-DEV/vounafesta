@@ -97,3 +97,53 @@ test('event theme: only valid cover paths and colors, visible to guests through 
     await db.close();
   }
 });
+
+test('event viewers: read one shared event and its RSVPs, never change anything', async () => {
+  const db = new PGlite();
+  const owner = '00000000-0000-0000-0000-000000000001';
+  const viewer = '00000000-0000-0000-0000-000000000002';
+  const stranger = '00000000-0000-0000-0000-000000000003';
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create schema auth;
+      create table auth.users (id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as
+        $$ select nullif(current_setting('test.user_id', true), '')::uuid $$;
+      grant usage on schema auth to authenticated;
+      insert into auth.users values ('${owner}'), ('${viewer}'), ('${stranger}');
+    `);
+    for (const name of ['20261122000000_initial', '20261122000001_manage_events', '20261122000002_event_theme', '20261122000004_delete_rsvps', '20261209000000_event_viewers']) {
+      await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), 'utf8'));
+    }
+
+    await db.exec(`set role authenticated; set test.user_id = '${owner}';`);
+    const { rows: [shared] } = await db.query("insert into public.events (title) values ('Formatura') returning slug");
+    await db.query("insert into public.events (title) values ('Outra festa')");
+    await db.exec('set role anon');
+    await db.query('select public.confirm_attendance($1, $2, $3, $4)', [shared.slug, '00000000-0000-0000-0000-00000000000a', 'Ana', []]);
+
+    // Granted by an administrator (SQL Editor runs as a privileged role).
+    await db.exec('reset role');
+    await db.query('insert into public.event_viewers (event_slug, user_id) values ($1, $2)', [shared.slug, viewer]);
+
+    await db.exec(`set role authenticated; set test.user_id = '${viewer}';`);
+    assert.deepEqual((await db.query('select title from public.events')).rows, [{ title: 'Formatura' }]);
+    assert.deepEqual((await db.query('select guest_name from public.rsvps')).rows, [{ guest_name: 'Ana' }]);
+    assert.equal((await db.query("update public.events set title = 'Mudou' where slug = $1", [shared.slug])).affectedRows, 0);
+    assert.equal((await db.query('delete from public.events where slug = $1', [shared.slug])).affectedRows, 0);
+    assert.equal((await db.query('delete from public.rsvps')).affectedRows, 0);
+    await assert.rejects(db.query('insert into public.event_viewers (event_slug, user_id) values ($1, $2)', [shared.slug, stranger]), { code: '42501' });
+
+    await db.exec(`set test.user_id = '${stranger}';`);
+    assert.deepEqual((await db.query('select * from public.events')).rows, []);
+    assert.deepEqual((await db.query('select * from public.rsvps')).rows, []);
+    assert.deepEqual((await db.query('select * from public.event_viewers')).rows, []);
+
+    await db.exec(`set test.user_id = '${owner}';`);
+    assert.equal((await db.query('select * from public.events')).rows.length, 2);
+  } finally {
+    await db.close();
+  }
+});

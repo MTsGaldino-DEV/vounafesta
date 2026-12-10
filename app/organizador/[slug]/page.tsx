@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/app/components/site-header';
 import { invitationSchedule } from '@/lib/invitation';
-import { requireOrganizer, rsvpTotals } from '@/lib/organizer';
+import { requireOrganizerUser, rsvpTotals } from '@/lib/organizer';
 import { uuidPattern } from '@/lib/public-invitation';
 import { deleteEvent, deleteRsvp } from '../actions';
 import { DeleteEventForm, DeleteRsvpForm, LogoutForm } from '../forms';
@@ -13,15 +13,17 @@ export const metadata = { title: 'Lista de presenças', robots: { index: false, 
 const pageSize = 50;
 
 export default async function EventPage({ params, searchParams }: PageProps<'/organizador/[slug]'>) {
-  const supabase = await requireOrganizer();
+  const { supabase, user } = await requireOrganizerUser();
   const { slug } = await params;
   const rawPage = (await searchParams).pagina;
   const requestedPage = typeof rawPage === 'string' && /^[1-9]\d{0,6}$/.test(rawPage) ? Number(rawPage) : 1;
   if (!uuidPattern.test(slug)) notFound();
 
-  const { data: event, error: eventError } = await supabase.from('events').select('title, event_date, event_time, location').eq('slug', slug).maybeSingle();
+  const { data: event, error: eventError } = await supabase.from('events').select('owner_id, title, event_date, event_time, location').eq('slug', slug).maybeSingle();
   if (eventError) throw new Error('Falha ao carregar o evento.', { cause: eventError });
   if (!event) notFound();
+  // View-only access (event shared with someone else): no edit or delete controls. The database enforces it too.
+  const isOwner = event.owner_id === user.id;
 
   const start = (requestedPage - 1) * pageSize;
   const { data: replies, count, error } = await supabase.from('rsvps')
@@ -53,9 +55,9 @@ export default async function EventPage({ params, searchParams }: PageProps<'/or
         </section>}
         <ShareInvitation href={`/convite/${slug}`} />
         <section className="event-actions" aria-label="Gerenciar evento">
-          <Link className="button button-secondary" href={`/organizador/${slug}/editar`}><Pencil size={16} aria-hidden="true" /> Editar evento</Link>
+          {isOwner && <Link className="button button-secondary" href={`/organizador/${slug}/editar`}><Pencil size={16} aria-hidden="true" /> Editar evento</Link>}
           {count !== null && count > 0 && <a className="button button-secondary" href={`/organizador/${slug}/exportar`} download><Download size={16} aria-hidden="true" /> Exportar CSV</a>}
-          <DeleteEventForm action={deleteEvent.bind(null, slug)} />
+          {isOwner && <DeleteEventForm action={deleteEvent.bind(null, slug)} />}
         </section>
         <section className="surface guest-card">
           <div className="guest-heading"><h2>Presenças confirmadas</h2>{count !== null && <span className="count-tag">{count} {count === 1 ? 'confirmação' : 'confirmações'}</span>}</div>
@@ -66,7 +68,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/or
               {replies.map((reply) => <li key={reply.request_id}>
                 <span className="event-icon"><Users size={17} aria-hidden="true" /></span>
                 <div><strong>{reply.guest_name}</strong>{reply.companions.length > 0 && <p>Com {reply.companions.join(', ')}</p>}</div>
-                <DeleteRsvpForm action={deleteRsvp.bind(null, slug, reply.request_id)} name={reply.guest_name} />
+                {isOwner && <DeleteRsvpForm action={deleteRsvp.bind(null, slug, reply.request_id)} name={reply.guest_name} />}
               </li>)}
             </ul>
           )}
